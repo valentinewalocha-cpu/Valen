@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบความคิดสร้างสรรค์</title>
+    <!-- โหลด Font หรูหราและอ่านง่ายจาก Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ตั้งค่าพื้นฐานและการตกแต่ง (หรูหรา สบายตา) */
+        :root {
+            --primary-color: #2C3E50; /* น้ำเงินเข้ม หรูหรา */
+            --accent-color: #C5A880; /* ทองหม่น */
+            --bg-color: #F9F8F6; /* สีครีมอ่อน สบายตา */
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --text-muted: #777777;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.05);
+            padding: 40px 30px;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* เอฟเฟกต์เปลี่ยนหน้า */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* หน้าแรก (Welcome Page) */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary-color);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .title-th {
+            font-family: 'Prompt', sans-serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        /* ปุ่มต่างๆ */
+        .btn {
+            background-color: var(--primary-color);
+            color: #FFF;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(44, 62, 80, 0.2);
+        }
+
+        .btn:hover {
+            background-color: var(--accent-color);
+            box-shadow: 0 6px 20px rgba(197, 168, 128, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* หน้าแบบทดสอบ (Quiz Page) */
+        .question-text {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 30px;
+            text-align: left;
+            line-height: 1.5;
+            color: var(--primary-color);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 1px solid #eaeaea;
+            border-radius: 12px;
+            padding: 15px 20px;
+            text-align: left;
+            font-family: 'Prompt', sans-serif;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent-color);
+            background: #faf8f5;
+        }
+
+        .option-btn.selected {
+            border-color: var(--accent-color);
+            background: rgba(197, 168, 128, 0.1);
+            font-weight: 500;
+            box-shadow: 0 2px 10px rgba(197, 168, 128, 0.15);
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* หน้าสรุปผล (Result Page) */
+        .result-score {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            color: var(--accent-color);
+            margin: 20px 0 0 0;
+        }
+        
+        .result-percent {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .result-level {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            padding: 15px;
+            background: #f4f6f8;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .result-desc {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        /* ลายเส้นตกแต่ง (Decorative element) */
+        .deco-line {
+            width: 40px;
+            height: 2px;
+            background-color: var(--accent-color);
+            margin: 0 auto 20px auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- ================= หน้าที่ 1: หน้าต้อนรับ ================= -->
+        <div id="page-1" class="page active">
+            <h1>Creative Mind</h1>
+            <div class="deco-line"></div>
+            <div class="title-th">แบบทดสอบความคิดสร้างสรรค์</div>
+            <p class="subtitle">ค้นพบลักษณะความคิดสร้างสรรค์ที่ซ่อนอยู่ในตัวคุณ<br>ผ่านสถานการณ์สมมติที่ไม่มีคำตอบถูกหรือผิด<br>ตอบตามสัญชาตญาณแรกของคุณได้เลย</p>
+            <button class="btn" onclick="startQuiz()">เริ่มทำแบบทดสอบ</button>
+        </div>
+
+        <!-- ================= หน้าที่ 2-5: หน้าคำถาม (จะถูกสร้างด้วย JS) ================= -->
+        <div id="quiz-page" class="page">
+            <div class="progress-text" id="progress-text">QUESTION 1 / 4</div>
+            <div class="question-text" id="question-text">คำถามจะแสดงที่นี่</div>
+            
+            <div class="options-container" id="options-container">
+                <!-- ตัวเลือกจะถูกแทรกที่นี่ -->
+            </div>
+
+            <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>ถัดไป</button>
+        </div>
+
+        <!-- ================= หน้าที่ 6: หน้าสรุปผล ================= -->
+        <div id="result-page" class="page">
+            <h1>Your Result</h1>
+            <div class="deco-line"></div>
+            <div class="result-score" id="score-display">0</div>
+            <div class="result-percent" id="percent-display">ได้ 0%</div>
+            
+            <div class="result-level" id="level-display">ระดับความคิดสร้างสรรค์</div>
+            <p class="result-desc" id="desc-display">คำอธิบาย...</p>
+            
+            <button class="btn" onclick="location.reload()">ทำแบบทดสอบอีกครั้ง</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ข้อมูลชุดข้อสอบพร้อมการสับคะแนนตามที่คุณต้องการ (A=3, B=1, C=4, D=2, E=5)
+        const quizData = [
+            {
+                question: "1. นอกจากการหนีบกระดาษ คุณจะเอา 'คลิปหนีบกระดาษ' ไปทำอะไร?",
+                options: [
+                    { text: "A. เอาไว้จิ้มปุ่มรีเซ็ตเครื่องใช้ไฟฟ้า", score: 3 },
+                    { text: "B. วางทิ้งไว้ที่เดิม", score: 1 },
+                    { text: "C. ทำเป็นตะขอเกี่ยวพวงกุญแจประยุกต์", score: 4 },
+                    { text: "D. ใช้คั่นหน้าหนังสือ", score: 2 },
+                    { text: "E. ดัดเป็นเสาอากาศจิ๋วรับสัญญาณแปลกๆ", score: 5 }
+                ]
+            },
+            {
+                question: "2. ถ้าโลกนี้ไม่มี 'สีเขียว' คุณจะระบายสีใบไม้ด้วยสีอะไร?",
+                options: [
+                    { text: "A. สีเทาตามแสงเงาจริง", score: 2 },
+                    { text: "B. สีสะท้อนแสงเปลี่ยนตามอารมณ์", score: 5 },
+                    { text: "C. ปล่อยว่างไว้ไม่ระบาย", score: 1 },
+                    { text: "D. สีน้ำตาลกลมกลืนกับกิ่งไม้", score: 3 },
+                    { text: "E. สีน้ำเงินเข้มแบบป่าเวทมนตร์", score: 4 }
+                ]
+            },
+            {
+                question: "3. มี 'กล่องกระดาษเปล่าใบใหญ่' คุณจะเปลี่ยนมันเป็นอะไร?",
+                options: [
+                    { text: "A. บ้านแมวพร้อมอุโมงค์ของเล่น", score: 4 },
+                    { text: "B. ถังขยะชั่วคราว", score: 2 },
+                    { text: "C. ยานอวกาศจำลองข้ามมิติ", score: 5 },
+                    { text: "D. พับทิ้งไว้รอขายชั่งกิโล", score: 1 },
+                    { text: "E. กล่องใส่ของเก็บเข้าตู้", score: 3 }
+                ]
+            },
+            {
+                question: "4. ถ้าคุยกับ 'สิ่งไม่มีชีวิต' ได้ คุณจะเลือกคุยกับอะไร?",
+                options: [
+                    { text: "A. 'ก้อนหิน' เพราะมันเงียบดี", score: 1 },
+                    { text: "B. 'สมาร์ทโฟน' เพื่อด่าเวลามันค้าง", score: 3 },
+                    { text: "C. 'นาฬิกาปลุก' เพื่อบอกให้หยุดร้อง", score: 2 },
+                    { text: "D. 'เงาตัวเอง' เพื่อถามความลับที่มันแอบเห็น", score: 5 },
+                    { text: "E. 'หมอนหนุน' เพื่อฟังเรื่องเล่าจากความฝัน", score: 4 }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let totalScore = 0;
+        let selectedScore = 0; // คะแนนที่ถูกเลือกในข้อปัจจุบัน
+
+        // ฟังก์ชันเริ่มทำแบบทดสอบ (ย้ายจากหน้า 1 ไป 2)
+        function startQuiz() {
+            document.getElementById('page-1').classList.remove('active');
+            document.getElementById('quiz-page').classList.add('active');
+            loadQuestion();
+        }
+
+        // ฟังก์ชันโหลดคำถาม
+        function loadQuestion() {
+            const currentData = quizData[currentQuestionIndex];
+            
+            // อัปเดตข้อความต่างๆ
+            document.getElementById('progress-text').innerText = `QUESTION ${currentQuestionIndex + 1} / ${quizData.length}`;
+            document.getElementById('question-text').innerText = currentData.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = ''; // ล้างตัวเลือกเก่า
+            
+            // ปิดปุ่มถัดไปจนกว่าจะเลือก
+            document.getElementById('next-btn').disabled = true;
+            selectedScore = 0;
+
+            // สร้างปุ่มตัวเลือกใหม่
+            currentData.options.forEach((option, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerText = option.text;
+                
+                // เมื่อคลิกเลือกตัวเลือก
+                btn.onclick = () => {
+                    // เอาคลาส selected ออกจากตัวอื่น
+                    const allBtns = document.querySelectorAll('.option-btn');
+                    allBtns.forEach(b => b.classList.remove('selected'));
+                    
+                    // ใส่คลาส selected ให้ตัวที่คลิก
+                    btn.classList.add('selected');
+                    
+                    // เก็บแต้มและเปิดปุ่มถัดไป
+                    selectedScore = option.score;
+                    document.getElementById('next-btn').disabled = false;
+                };
+                
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // ฟังก์ชันเมื่อกดปุ่มถัดไป
+        function nextQuestion() {
+            totalScore += selectedScore; // บวกคะแนนสะสม
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < quizData.length) {
+                // ยังมีข้อต่อไป
+                // เล่นอนิเมชันให้เนียนขึ้นด้วยการลบคลาส active แล้วใส่ใหม่
+                const quizPage = document.getElementById('quiz-page');
+                quizPage.classList.remove('active');
+                setTimeout(() => {
+                    loadQuestion();
+                    quizPage.classList.add('active');
+                }, 50); // ดีเลย์สั้นๆ เพื่อให้แอนิเมชันเริ่มใหม่
+                
+            } else {
+                // จบแบบทดสอบ ไปหน้า 6
+                showResult();
+            }
+        }
+
+        // ฟังก์ชันแสดงผลลัพธ์
+        function showResult() {
+            document.getElementById('quiz-page').classList.remove('active');
+            document.getElementById('result-page').classList.add('active');
+
+            // คำนวณเปอร์เซ็นต์ (คะแนนเต็ม = 4 ข้อ x 5 คะแนน = 20)
+            const maxScore = 20;
+            const percentage = Math.round((totalScore / maxScore) * 100);
+
+            // แสดงคะแนนและ %
+            document.getElementById('score-display').innerText = totalScore;
+            document.getElementById('percent-display').innerText = `จากคะแนนเต็ม ${maxScore} คิดเป็น ${percentage}%`;
+
+            // กำหนดระดับความคิดสร้างสรรค์
+            let level = "";
+            let desc = "";
+
+            if (percentage >= 80) { // 16-20 คะแนน
+                level = "✨ อัจฉริยะนักสร้างสรรค์หลุดโลก";
+                desc = "ว้าว! ความคิดของคุณไร้กรอบโดยสิ้นเชิง คุณมองเห็นความเป็นไปได้ในสิ่งที่คนอื่นมองข้าม คุณมักมีความคิดริเริ่มที่แปลกใหม่และสร้างเซอร์ไพรส์ให้คนรอบข้างได้เสมอ";
+            } else if (percentage >= 55) { // 11-15 คะแนน
+                level = "🎨 ศิลปินผู้มีวิสัยทัศน์ประยุกต์";
+                desc = "คุณมีความคิดสร้างสรรค์ที่ดีเยี่ยม และรู้จักนำมาประยุกต์ใช้กับชีวิตจริงได้อย่างลงตัว คุณเปิดรับมุมมองใหม่ๆ แต่ก็ยังไม่ลืมหลักความจริงที่นำไปใช้ประโยชน์ได้จริง";
+            } else if (percentage >= 35) { // 7-10 คะแนน
+                level = "🛠️ นักคิดสายตรรกะและเหตุผล";
+                desc = "คุณเป็นคนที่ชอบความเป็นระเบียบและใช้เหตุผลในการตัดสินใจ คุณอาจจะไม่ได้เพ้อฝันมากนัก แต่เวลาที่มีปัญหา คุณจะใช้วิธีคิดที่เป็นระบบเพื่อหาทางออกที่ปลอดภัยและแน่นอน";
+            } else { // 4-6 คะแนน
+                level = "📐 ผู้รักความคลาสสิกและเรียบง่าย";
+                desc = "คุณรักความเรียบง่ายและเคารพกฎเกณฑ์ คุณชอบทำสิ่งต่างๆ ตามวิธีที่ได้รับการพิสูจน์แล้วว่าเวิร์ก ความคิดของคุณเน้นความมั่นคง ไม่ซับซ้อน และพึ่งพาได้เสมอ";
+            }
+
+            document.getElementById('level-display').innerText = level;
+            document.getElementById('desc-display').innerText = desc;
+        }
+    </script>
+</body>
+</html>
